@@ -54,7 +54,14 @@ struct InstallPreviewView: View {
 		.cornerRadius(cornerRadius)
 		.padding()
 		.sheet(isPresented: $_isWebviewPresenting) {
-			SafariRepresentableView(url: installer.pageEndpoint).ignoresSafeArea()
+			// Fork change: keep the itms-services page as small and
+			// unobtrusive as possible. It dismisses itself once the
+			// payload starts sending.
+			SafariRepresentableView(url: installer.pageEndpoint)
+				.ignoresSafeArea()
+				.presentationDetents([.height(160)])
+				.presentationDragIndicator(.hidden)
+				.interactiveDismissDisabled()
 		}
 		.onReceive(viewModel.$status) { newStatus in
 			if _installationMethod == 0 {
@@ -68,6 +75,15 @@ struct InstallPreviewView: View {
 				
 				if case .sendingPayload = newStatus, _serverMethod == 1 {
 					_isWebviewPresenting = false
+				}
+
+				// Fork change: close the install sheet by itself
+				// when done, so batch installs advance hands-free.
+				if case .completed = newStatus {
+					_isWebviewPresenting = false
+					DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+						dismiss()
+					}
 				}
 				
 				if case .installing = newStatus {
