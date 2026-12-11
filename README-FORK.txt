@@ -92,3 +92,5 @@ Local build on a Mac:
 4. Keep the bundle identifier thewonderofyou.Feather and sign
    with the same certificate to preserve your library.
 5. Run it once and allow notifications when asked.
+
+Batch fixes (2026-12-11): download failure handling, pipeline timeout, variants across all sources, HEAD probe handling, persisted check time, local server thread pool.
