@@ -19,6 +19,9 @@ struct InstallPreviewView: View {
 	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 0
 	@State private var _isWebviewPresenting = false
 	@State private var progressTask: Task<Void, Never>?
+	@State private var _watchdogTask: Task<Void, Never>?
+	@State private var _lastProgressChange = Date()
+	@State private var _lastProgress: Double = 0
 	
 	var app: AppInfoPresentable
 	@StateObject var viewModel: InstallerStatusViewModel
@@ -101,6 +104,13 @@ struct InstallPreviewView: View {
 			}
 		}
 		.onAppear(perform: _install)
+		.onAppear(perform: _startWatchdog)
+		.onChange(of: viewModel.installProgress) { newValue in
+			if newValue != _lastProgress {
+				_lastProgress = newValue
+				_lastProgressChange = Date()
+			}
+		}
 		
 		#if !targetEnvironment(macCatalyst)
 		.onAppear {
@@ -111,6 +121,8 @@ struct InstallPreviewView: View {
 		.onDisappear {
 			progressTask?.cancel()
 			progressTask = nil
+			_watchdogTask?.cancel()
+			_watchdogTask = nil
 			
 			#if !targetEnvironment(macCatalyst)
 			BackgroundAudioManager.shared.stop()
@@ -214,6 +226,44 @@ struct InstallPreviewView: View {
 		}
 	}
 	
+	/// Fork addition: Fully Local installs can stall halfway.
+	/// If progress does not move for 45 seconds, offer a retry
+	/// through Semi Local instead of hanging forever.
+	private func _startWatchdog() {
+		_lastProgressChange = Date()
+		_watchdogTask?.cancel()
+		_watchdogTask = Task { @MainActor in
+			while !Task.isCancelled {
+				try? await Task.sleep(nanoseconds: 5_000_000_000)
+				if viewModel.isCompleted { break }
+				let stalled = Date().timeIntervalSince(_lastProgressChange) > 45
+				let inFlight: Bool
+				switch viewModel.status {
+				case .ready, .sendingManifest, .sendingPayload, .installing:
+					inFlight = true
+				default:
+					inFlight = false
+				}
+				if stalled && inFlight && _installationMethod == 0 && _serverMethod == 0 {
+					let retry = UIAlertAction(title: "Retry Semi Local", style: .default) { _ in
+						_serverMethod = 1
+						_lastProgressChange = Date()
+						_install()
+					}
+					let keepWaiting = UIAlertAction(title: "Keep Waiting", style: .cancel) { _ in
+						_lastProgressChange = Date()
+					}
+					UIAlertController.showAlert(
+						title: "Install Stalled",
+						message: "Fully Local has not made progress for 45 seconds. Retry through Semi Local?",
+						actions: [retry, keepWaiting]
+					)
+					_lastProgressChange = Date()
+				}
+			}
+		}
+	}
+
 	private func startInstallProgressPolling(
 		bundleID: String,
 		viewModel: InstallerStatusViewModel
@@ -247,7 +297,10 @@ struct InstallPreviewView: View {
 					break
 				}
 
-				try? await Task.sleep(nanoseconds: 1_000_000) // 1 ms
+				// Fork fix: upstream polled every 1 ms, hammering
+				// the main actor and starving the local install
+				// server. Half a second is plenty for progress.
+				try? await Task.sleep(nanoseconds: 500_000_000)
 			}
 		}
 	}
