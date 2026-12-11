@@ -13,6 +13,8 @@ import OSLog
 @main
 struct FeatherApp: App {
 	@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+	@Environment(\.scenePhase) private var scenePhase
+	@StateObject var updateNotifications = UpdateNotificationManager.shared
 	
 	let heartbeat = HeartbeatManager.shared
 	
@@ -30,6 +32,22 @@ struct FeatherApp: App {
 					.transition(.move(edge: .top).combined(with: .opacity))
 			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
+			.sheet(isPresented: Binding(
+				get: { updateNotifications.pendingUpdateUUID != nil },
+				set: { if !$0 { updateNotifications.pendingUpdateUUID = nil } }
+			)) {
+				if let pendingUUID = updateNotifications.pendingUpdateUUID {
+					UpdateDetailSheet(localUUID: pendingUUID)
+				}
+			}
+			.onChange(of: scenePhase) { _, newPhase in
+				if newPhase == .background {
+					UpdateNotificationManager.shared.scheduleBackgroundCheck()
+				}
+			}
+			.task {
+				UpdateNotificationManager.shared.checkOnLaunchIfStale()
+			}
 			.onReceive(NotificationCenter.default.publisher(for: .heartbeatInvalidHost)) { _ in
 				DispatchQueue.main.async {
 					UIAlertController.showAlertWithOk(
@@ -160,6 +178,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 		_createDocumentsDirectories()
 		ResetView.clearWorkCache()
 		_addDefaultCertificates()
+		// Fork addition: background update checks with notifications.
+		UpdateNotificationManager.shared.registerBackgroundTask()
+		UpdateNotificationManager.shared.requestNotificationPermission()
 		return true
 	}
 	
