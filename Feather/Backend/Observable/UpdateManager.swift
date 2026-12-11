@@ -114,6 +114,9 @@ final class UpdateManager: ObservableObject {
 			let sourceAppIdentifier: String
 			let sourceAppVersion: String?
 			let storedSourceURL: URL
+			let storedAppName: String?
+			let storedDownloadURL: URL?
+			let storedVersionDate: Date?
 			if let directMetadata = metadataByUUID[localUUID] {
 				guard
 					let metadataSourceAppIdentifier = directMetadata.sourceAppIdentifier,
@@ -125,6 +128,9 @@ final class UpdateManager: ObservableObject {
 				sourceAppIdentifier = metadataSourceAppIdentifier
 				sourceAppVersion = directMetadata.sourceAppVersion
 				storedSourceURL = metadataSourceURL
+				storedAppName = directMetadata.sourceAppName
+				storedDownloadURL = directMetadata.sourceAppDownloadURL
+				storedVersionDate = directMetadata.sourceAppVersionDate
 			} else if let fallback = _fallbackMetadataCandidate(
 				for: localApp,
 				localUUID: localUUID,
@@ -140,6 +146,9 @@ final class UpdateManager: ObservableObject {
 				sourceAppIdentifier = metadataSourceAppIdentifier
 				sourceAppVersion = fallback.metadata.sourceAppVersion
 				storedSourceURL = metadataSourceURL
+				storedAppName = fallback.metadata.sourceAppName
+				storedDownloadURL = fallback.metadata.sourceAppDownloadURL
+				storedVersionDate = fallback.metadata.sourceAppVersionDate
 				Storage.shared.copySourceMetadata(
 					from: fallback.appUUID,
 					to: localUUID,
@@ -152,6 +161,9 @@ final class UpdateManager: ObservableObject {
 				sourceAppIdentifier = localIdentifier
 				sourceAppVersion = localApp.version
 				storedSourceURL = localSourceURL
+				storedAppName = localApp.name
+				storedDownloadURL = nil
+				storedVersionDate = nil
 			} else {
 				continue
 			}
@@ -165,7 +177,16 @@ final class UpdateManager: ObservableObject {
 					continue
 				}
 				
-				guard let remoteApp = repository.apps.first(where: { $0.id == sourceAppIdentifier }) else {
+				// Fork change: large repos hold many entries with the
+				// same bundle identifier and plain name (for example
+				// 180 YouTube variants). Match the exact variant that
+				// was installed instead of taking the first entry.
+				guard let remoteApp = _bestMatch(
+					in: repository,
+					identifier: sourceAppIdentifier,
+					storedName: storedAppName,
+					storedDownloadURL: storedDownloadURL
+				) else {
 					continue
 				}
 				
@@ -174,6 +195,16 @@ final class UpdateManager: ObservableObject {
 				}
 				
 				guard remoteVersion != sourceAppVersion else {
+					continue
+				}
+
+				// Fork change: a different variant can carry a
+				// different version string without being newer.
+				// When both dates are known, require the remote
+				// entry to be newer than the installed one.
+				if let storedVersionDate,
+				   let remoteDate = remoteApp.currentDate?.date,
+				   remoteDate <= storedVersionDate {
 					continue
 				}
 				
@@ -207,6 +238,49 @@ final class UpdateManager: ObservableObject {
 		return foundUpdates
 	}
 	
+	/// Picks the repository entry that matches the installed variant.
+	/// Candidates share the bundle identifier; scoring uses the stored
+	/// app name and the stored download URL, which together identify
+	/// one variant among many duplicates. Ties go to the newest entry.
+	private func _bestMatch(
+		in repository: ASRepository,
+		identifier: String,
+		storedName: String?,
+		storedDownloadURL: URL?
+	) -> ASRepository.App? {
+		let candidates = repository.apps.filter { $0.id == identifier }
+		guard !candidates.isEmpty else { return nil }
+		guard candidates.count > 1 else { return candidates.first }
+
+		func score(_ app: ASRepository.App) -> Int {
+			var value = 0
+			if let storedName, app.currentName == storedName {
+				value += 4
+			}
+			if let storedDownloadURL, let remoteURL = app.currentDownloadUrl {
+				if remoteURL == storedDownloadURL {
+					value += 8
+				}
+				if remoteURL.host == storedDownloadURL.host {
+					value += 2
+				}
+				if remoteURL.deletingLastPathComponent() == storedDownloadURL.deletingLastPathComponent() {
+					value += 4
+				}
+			}
+			return value
+		}
+
+		return candidates.max { lhs, rhs in
+			let lhsScore = score(lhs)
+			let rhsScore = score(rhs)
+			if lhsScore != rhsScore { return lhsScore < rhsScore }
+			let lhsDate = lhs.currentDate?.date ?? .distantPast
+			let rhsDate = rhs.currentDate?.date ?? .distantPast
+			return lhsDate < rhsDate
+		}
+	}
+
 	private func _matchesStoredRepository(
 		storedSourceURL: URL,
 		sourceURL: URL
