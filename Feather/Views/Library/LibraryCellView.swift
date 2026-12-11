@@ -86,6 +86,17 @@ struct LibraryCellView: View {
 		.onTapGesture {
 			if isEditing {
 				_toggleSelection()
+			} else if let update = updateManager.update(for: app) {
+				// Fork change: tapping a row with an update opens
+				// that specific update, like tapping its notification.
+				if app.isSigned {
+					_signedUpdateConfirmation = update
+					_isSignedUpdateConfirmationPresented = true
+				} else {
+					_startUpdateDownload(update)
+				}
+			} else {
+				selectedInfoAppPresenting = AnyApp(base: app)
 			}
 		}
 		.swipeActions {
