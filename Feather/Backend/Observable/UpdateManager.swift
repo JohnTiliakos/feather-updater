@@ -21,6 +21,40 @@ struct AppUpdate: Identifiable, Equatable {
 	let sourceURL: URL
 	let sourceProvenance: SourceAppProvenance
 	var changelog: String? = nil
+	/// Fork addition: when a source-less app matches several
+	/// variants (same bundle ID and name, different developers),
+	/// the choices are listed here and the user picks once. The
+	/// choice is remembered for future checks.
+	var variants: [AppVariant] = []
+
+	var isAmbiguous: Bool { variants.count > 1 }
+
+	func update(for variant: AppVariant) -> AppUpdate {
+		AppUpdate(
+			id: id,
+			localUUID: localUUID,
+			localVersion: localVersion,
+			remoteVersion: variant.version,
+			appName: appName,
+			bundleIdentifier: bundleIdentifier,
+			downloadURL: variant.downloadURL,
+			sourceURL: sourceURL,
+			sourceProvenance: variant.sourceProvenance,
+			changelog: variant.changelog,
+			variants: []
+		)
+	}
+}
+
+struct AppVariant: Identifiable, Equatable {
+	let developer: String
+	let subtitle: String?
+	let version: String
+	let downloadURL: URL
+	let changelog: String?
+	let sourceProvenance: SourceAppProvenance
+
+	var id: String { "\(developer)|\(subtitle ?? "")|\(version)" }
 }
 
 @MainActor
@@ -54,6 +88,19 @@ final class UpdateManager: ObservableObject {
 		skipped.insert("\(update.localUUID)|\(update.remoteVersion)")
 		UserDefaults.standard.set(Array(skipped), forKey: _skippedDefaultsKey)
 		updates[update.localUUID] = nil
+	}
+
+	private let _variantDefaultsKey = "feather.updateNotifications.variantDeveloper"
+
+	func rememberVariant(localUUID: String, developer: String) {
+		var remembered = UserDefaults.standard.dictionary(forKey: _variantDefaultsKey) as? [String: String] ?? [:]
+		remembered[localUUID] = developer
+		UserDefaults.standard.set(remembered, forKey: _variantDefaultsKey)
+	}
+
+	func rememberedVariantDeveloper(localUUID: String) -> String? {
+		let remembered = UserDefaults.standard.dictionary(forKey: _variantDefaultsKey) as? [String: String] ?? [:]
+		return remembered[localUUID]
 	}
 
 	func isSkipped(localUUID: String, remoteVersion: String) -> Bool {
@@ -282,6 +329,54 @@ final class UpdateManager: ObservableObject {
 					continue
 				}
 
+				// Fork addition: for source-less apps, collect every
+				// same-name variant with a newer version. If several
+				// developers offer one and the user has not picked
+				// before, the update is ambiguous and must not be
+				// installed by version number alone.
+				var variants: [AppVariant] = []
+				if isFallbackMatch, let storedAppName, let sourceAppVersion {
+					var seen: Set<String> = []
+					let remembered = rememberedVariantDeveloper(localUUID: localUUID)
+					let candidates = repository.apps
+						.filter {
+							$0.id == sourceAppIdentifier
+								&& $0.currentName == storedAppName
+								&& (remembered == nil || $0.developer == remembered)
+						}
+						.sorted {
+							($0.currentDate?.date ?? .distantPast) > ($1.currentDate?.date ?? .distantPast)
+						}
+					for candidate in candidates {
+						guard
+							let version = candidate.currentVersion,
+							let ordering = _compareVersions(version, sourceAppVersion),
+							ordering == .orderedDescending,
+							let candidateURL = candidate.currentDownloadUrl,
+							let candidateProvenance = SourceAppProvenance(
+								sourceURL: sourceURL,
+								repository: repository,
+								app: candidate
+							)
+						else { continue }
+						let developer = candidate.developer ?? "Unknown"
+						let key = "\(developer)|\(candidate.subtitle ?? "")"
+						guard !seen.contains(key) else { continue }
+						seen.insert(key)
+						variants.append(AppVariant(
+							developer: developer,
+							subtitle: candidate.subtitle,
+							version: version,
+							downloadURL: candidateURL,
+							changelog: candidate.versionDescription ?? candidate.localizedDescription,
+							sourceProvenance: candidateProvenance
+						))
+					}
+					if variants.count <= 1 {
+						variants = []
+					}
+				}
+
 				foundUpdates[localUUID] = AppUpdate(
 					id: localUUID,
 					localUUID: localUUID,
@@ -292,7 +387,8 @@ final class UpdateManager: ObservableObject {
 					downloadURL: downloadURL,
 					sourceURL: sourceURL,
 					sourceProvenance: provenance,
-					changelog: remoteApp.versionDescription ?? remoteApp.localizedDescription
+					changelog: remoteApp.versionDescription ?? remoteApp.localizedDescription,
+					variants: variants
 				)
 				break
 			}
