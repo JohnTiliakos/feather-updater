@@ -39,45 +39,10 @@ class ServerInstaller: Identifiable, ObservableObject {
 	}
 	
 	private func _setup() throws {
-		// Fork fix: Fully Local needs the downloaded SSL
-		// certificate pack. Without it the server speaks plain
-		// HTTP while the manifest URL says HTTPS, and the
-		// install stalls halfway with no explanation. Say so.
-		if getServerMethod() != 1,
-		   Self.getUrl("server", ext: "crt") == nil || Self.getUrl("commonName", ext: "txt") == nil {
-			DispatchQueue.main.async {
-				self.viewModel.status = .broken(NSError(
-					domain: "FeatherServerInstaller", code: 2,
-					userInfo: [NSLocalizedDescriptionKey: "SSL certificates missing. Go to Settings, Installation, Server, and tap Update SSL Certificates, then try again."]
-				))
-			}
-		}
 		self._server = try? setupApp(port: port)
 	}
 		
 	private func _configureRoutes() throws {
-		// Fork fix: the system installer probes with HEAD
-		// requests. Answer them like GET instead of 404, which
-		// can stall a Fully Local install before it starts.
-		_server?.on(.HEAD, "*") { [weak self] req in
-			guard let self else { return Response(status: .badGateway) }
-			switch req.url.path {
-			case plistEndpoint.path:
-				return Response(status: .ok, headers: ["Content-Type": "text/xml"], body: .empty)
-			case payloadEndpoint.path:
-				var headers = HTTPHeaders()
-				headers.add(name: .contentType, value: "application/octet-stream")
-				if let packageUrl,
-				   let size = try? FileManager.default.attributesOfItem(atPath: packageUrl.path)[.size] as? NSNumber {
-					headers.add(name: .contentLength, value: "\(size.int64Value)")
-				}
-				return Response(status: .ok, headers: headers, body: .empty)
-			case displayImageSmallEndpoint.path, displayImageLargeEndpoint.path:
-				return Response(status: .ok, headers: ["Content-Type": "image/png"], body: .empty)
-			default:
-				return Response(status: .notFound)
-			}
-		}
 		_server?.get("*") { [weak self] req in
 			guard let self else { return Response(status: .badGateway) }
 			switch req.url.path {
