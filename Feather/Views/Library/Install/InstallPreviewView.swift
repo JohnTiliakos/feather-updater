@@ -54,14 +54,7 @@ struct InstallPreviewView: View {
 		.cornerRadius(cornerRadius)
 		.padding()
 		.sheet(isPresented: $_isWebviewPresenting) {
-			// Fork change: keep the itms-services page as small and
-			// unobtrusive as possible. It dismisses itself once the
-			// payload starts sending.
-			SafariRepresentableView(url: installer.pageEndpoint)
-				.ignoresSafeArea()
-				.presentationDetents([.height(160)])
-				.presentationDragIndicator(.hidden)
-				.interactiveDismissDisabled()
+			SafariRepresentableView(url: installer.pageEndpoint).ignoresSafeArea()
 		}
 		.onReceive(viewModel.$status) { newStatus in
 			if _installationMethod == 0 {
