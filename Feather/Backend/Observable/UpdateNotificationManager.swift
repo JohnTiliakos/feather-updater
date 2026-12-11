@@ -100,6 +100,7 @@ final class UpdateNotificationManager: NSObject, ObservableObject {
 
 		guard notify else { return }
 		_notifyForNewUpdates(Array(UpdateManager.shared.updates.values))
+		_notifyForExpiringCertificates()
 	}
 
 	private func _notifyForNewUpdates(_ updates: [AppUpdate]) {
@@ -119,6 +120,35 @@ final class UpdateNotificationManager: NSObject, ObservableObject {
 		}
 
 		UserDefaults.standard.set(Array(notified), forKey: _notifiedDefaultsKey)
+	}
+
+	/// Fork addition: warn before the signing certificate expires,
+	/// at 30 days and again at 7 days, once each.
+	private func _notifyForExpiringCertificates() {
+		let request = CertificatePair.fetchRequest()
+		let certificates = (try? Storage.shared.context.fetch(request)) ?? []
+		var notified = Set(
+			UserDefaults.standard.stringArray(forKey: "feather.certExpiry.notified") ?? []
+		)
+		for certificate in certificates {
+			let days = Calendar.current.dateComponents([.day], from: Date(), to: certificate.expiration).day ?? 999
+			for threshold in [30, 7] where days <= threshold && days >= 0 {
+				let key = "\(certificate.uuid)|\(threshold)"
+				guard !notified.contains(key) else { continue }
+				notified.insert(key)
+				let content = UNMutableNotificationContent()
+				content.title = "Certificate Expiring"
+				content.body = "Your signing certificate expires in \(days) day\(days == 1 ? "" : "s"). Renew it before your apps stop opening."
+				content.sound = .default
+				let request = UNNotificationRequest(
+					identifier: "feather-cert-expiry-\(key)",
+					content: content,
+					trigger: nil
+				)
+				UNUserNotificationCenter.current().add(request)
+			}
+		}
+		UserDefaults.standard.set(Array(notified), forKey: "feather.certExpiry.notified")
 	}
 
 	private func _sendNotification(for update: AppUpdate) {
