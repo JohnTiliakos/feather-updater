@@ -17,6 +17,7 @@ struct LibraryCellView: View {
 	@State private var _signedUpdateConfirmation: AppUpdate?
 	@State private var _isSignedUpdateConfirmationPresented = false
 	@State private var _changelogUpdate: AppUpdate?
+	@State private var _variantUpdate: AppUpdate?
 
 	var certInfo: Date.ExpirationInfo? {
 		Storage.shared.getCertificate(from: app)?.expiration?.expirationInfo()
@@ -123,8 +124,14 @@ struct LibraryCellView: View {
 				selectedInstallAppPresenting = AnyApp(base: app)
 			}
 			if let update = _signedUpdateConfirmation {
-				Button("Download, Sign and Install", systemImage: "arrow.down.app") {
-					UpdatePipelineManager.shared.downloadSignInstall(update)
+				if update.isAmbiguous {
+					Button("Choose Variant (\(update.variants.count))", systemImage: "square.stack.3d.up") {
+						_variantUpdate = update
+					}
+				} else {
+					Button("Download, Sign and Install", systemImage: "arrow.down.app") {
+						UpdatePipelineManager.shared.downloadSignInstall(update)
+					}
 				}
 				Button(.localized("Download Update"), systemImage: "arrow.down.circle") {
 					_startUpdateDownload(update)
@@ -144,6 +151,9 @@ struct LibraryCellView: View {
 		}
 		.sheet(item: $_changelogUpdate) { update in
 			ChangelogSheet(update: update)
+		}
+		.sheet(item: $_variantUpdate) { update in
+			VariantPickerSheet(update: update)
 		}
 	}
 	
