@@ -13,6 +13,7 @@ import NimbleViews
 struct LibraryView: View {
 	@StateObject var downloadManager = DownloadManager.shared
 	@StateObject var updateManager = UpdateManager.shared
+	@StateObject var updatePipeline = UpdatePipelineManager.shared
 	
 	@State private var _selectedInfoAppPresenting: AnyApp?
 	@State private var _selectedSigningAppPresenting: AnyApp?
@@ -72,6 +73,40 @@ struct LibraryView: View {
 	var body: some View {
 		NBNavigationView(.localized("Library")) {
 			NBListAdaptable {
+				if !updateManager.updates.isEmpty {
+					NBSection(
+						"Updates Available",
+						secondary: updateManager.updates.count.description
+					) {
+						Menu {
+							Button("Download, Sign and Install All", systemImage: "arrow.down.app") {
+								updatePipeline.updateAll(Array(updateManager.updates.values))
+							}
+							Button("Download All Only", systemImage: "arrow.down.circle") {
+								updatePipeline.downloadAll(Array(updateManager.updates.values))
+							}
+						} label: {
+							HStack {
+								Image(systemName: "arrow.down.circle.fill")
+									.foregroundStyle(Color.accentColor)
+								VStack(alignment: .leading) {
+									Text("Update All")
+										.foregroundStyle(.primary)
+									Text("\(updateManager.updates.count) update\(updateManager.updates.count == 1 ? "" : "s") waiting")
+										.font(.caption)
+										.foregroundStyle(.secondary)
+								}
+								Spacer()
+								if updatePipeline.isBusy {
+									ProgressView()
+								}
+							}
+							.contentShape(Rectangle())
+						}
+						.disabled(updatePipeline.isBusy)
+					}
+				}
+
 				if
 					!_filteredSignedApps.isEmpty,
 					_selectedScope == .all || _selectedScope == .signed
@@ -188,6 +223,13 @@ struct LibraryView: View {
 				LibraryInfoView(app: app.base)
 			}
 			.sheet(item: $_selectedInstallAppPresenting) { app in
+				InstallPreviewView(app: app.base, isSharing: app.archive)
+					.presentationDetents([.height(200)])
+					.presentationDragIndicator(.visible)
+			}
+			.sheet(item: $updatePipeline.pendingInstall, onDismiss: {
+				updatePipeline.installSheetDismissed()
+			}) { app in
 				InstallPreviewView(app: app.base, isSharing: app.archive)
 					.presentationDetents([.height(200)])
 					.presentationDragIndicator(.visible)
