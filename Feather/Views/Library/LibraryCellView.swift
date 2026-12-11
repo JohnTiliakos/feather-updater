@@ -16,6 +16,7 @@ struct LibraryCellView: View {
 	@ObservedObject private var updateManager = UpdateManager.shared
 	@State private var _signedUpdateConfirmation: AppUpdate?
 	@State private var _isSignedUpdateConfirmationPresented = false
+	@State private var _changelogUpdate: AppUpdate?
 
 	var certInfo: Date.ExpirationInfo? {
 		Storage.shared.getCertificate(from: app)?.expiration?.expirationInfo()
@@ -128,6 +129,9 @@ struct LibraryCellView: View {
 				Button(.localized("Download Update"), systemImage: "arrow.down.circle") {
 					_startUpdateDownload(update)
 				}
+				Button("View Changelog", systemImage: "doc.text") {
+					_changelogUpdate = update
+				}
 				Button("Skip This Version", systemImage: "bell.slash") {
 					UpdateManager.shared.skipUpdate(update)
 				}
@@ -137,6 +141,9 @@ struct LibraryCellView: View {
 			if let update = _signedUpdateConfirmation {
 				Text(verbatim: "\(update.appName) \(update.remoteVersion)")
 			}
+		}
+		.sheet(item: $_changelogUpdate) { update in
+			ChangelogSheet(update: update)
 		}
 	}
 	
@@ -188,6 +195,9 @@ extension LibraryCellView {
 	@ViewBuilder
 	private func _contextActionsExtra(for app: AppInfoPresentable) -> some View {
 		if let update = updateManager.update(for: app) {
+			Button("View Changelog", systemImage: "doc.text") {
+				_changelogUpdate = update
+			}
 			Button(.localized("Update"), systemImage: "arrow.down.circle") {
 				if app.isSigned {
 					_signedUpdateConfirmation = update

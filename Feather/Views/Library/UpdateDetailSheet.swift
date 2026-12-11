@@ -110,3 +110,50 @@ struct UpdateDetailSheet: View {
 		.presentationDetents([.medium])
 	}
 }
+
+/// Fork addition: read the changelog for a specific app update
+/// before deciding to install it.
+struct ChangelogSheet: View {
+	@Environment(\.dismiss) private var _dismiss
+	let update: AppUpdate
+
+	var body: some View {
+		NavigationView {
+			ScrollView {
+				VStack(alignment: .leading, spacing: 12) {
+					Text("\(update.appName) \(update.remoteVersion)")
+						.font(.headline)
+					if let localVersion = update.localVersion {
+						Text("You have \(localVersion)")
+							.font(.subheadline)
+							.foregroundStyle(.secondary)
+					}
+					Divider()
+					if let changelog = update.changelog, !changelog.isEmpty {
+						Text(changelog)
+							.font(.body)
+							.textSelection(.enabled)
+					} else {
+						Text("The source did not provide a changelog for this version.")
+							.foregroundStyle(.secondary)
+					}
+				}
+				.frame(maxWidth: .infinity, alignment: .leading)
+				.padding()
+			}
+			.navigationTitle("What's New")
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) {
+					Button("Close") { _dismiss() }
+				}
+				ToolbarItem(placement: .confirmationAction) {
+					Button("Install Update") {
+						UpdatePipelineManager.shared.downloadSignInstall(update)
+						_dismiss()
+					}
+				}
+			}
+		}
+	}
+}
