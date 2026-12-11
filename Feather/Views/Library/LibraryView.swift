@@ -80,10 +80,10 @@ struct LibraryView: View {
 					) {
 						Menu {
 							Button("Download, Sign and Install All", systemImage: "arrow.down.app") {
-								updatePipeline.updateAll(Array(updateManager.updates.values))
+								updatePipeline.updateAll(Array(updateManager.updates.values).filter { !$0.isAmbiguous })
 							}
 							Button("Download All Only", systemImage: "arrow.down.circle") {
-								updatePipeline.downloadAll(Array(updateManager.updates.values))
+								updatePipeline.downloadAll(Array(updateManager.updates.values).filter { !$0.isAmbiguous })
 							}
 						} label: {
 							HStack {
