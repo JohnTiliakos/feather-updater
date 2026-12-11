@@ -131,7 +131,8 @@ final class UpdateNotificationManager: NSObject, ObservableObject {
 			UserDefaults.standard.stringArray(forKey: "feather.certExpiry.notified") ?? []
 		)
 		for certificate in certificates {
-			let days = Calendar.current.dateComponents([.day], from: Date(), to: certificate.expiration).day ?? 999
+			guard let expiration = certificate.expiration else { continue }
+			let days = Calendar.current.dateComponents([.day], from: Date(), to: expiration).day ?? 999
 			for threshold in [30, 7] where days <= threshold && days >= 0 {
 				let key = "\(certificate.uuid)|\(threshold)"
 				guard !notified.contains(key) else { continue }
