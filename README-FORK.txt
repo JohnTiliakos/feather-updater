@@ -51,3 +51,5 @@ Changed files:
 
 Note: this was written without a local Xcode compile. If Xcode
 reports errors, send them over and they will be fixed.
+
+Update 2026-12-11: parallel source fetch with timeout, library row taps open app or update, fallback matching for apps without source records.
