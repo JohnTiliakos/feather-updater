@@ -22,6 +22,7 @@ struct InstallPreviewView: View {
 	@State private var _watchdogTask: Task<Void, Never>?
 	@State private var _lastProgressChange = Date()
 	@State private var _lastProgress: Double = 0
+	@State private var _didStartInstall = false
 	
 	var app: AppInfoPresentable
 	@StateObject var viewModel: InstallerStatusViewModel
@@ -157,6 +158,11 @@ struct InstallPreviewView: View {
 	}
 	
 	private func _install() {
+		// Fork fix: onAppear can fire more than once for the
+		// same sheet. A second install supersedes the first
+		// coordinator and fails with IXErrorDomain code 32.
+		guard !_didStartInstall else { return }
+		_didStartInstall = true
 		guard isSharing || app.identifier != Bundle.main.bundleIdentifier! || _installationMethod == 1 else {
 			UIAlertController.showAlertWithOk(
 				title: .localized("Install"),
@@ -248,6 +254,7 @@ struct InstallPreviewView: View {
 					let retry = UIAlertAction(title: "Retry Semi Local", style: .default) { _ in
 						_serverMethod = 1
 						_lastProgressChange = Date()
+						_didStartInstall = false
 						_install()
 					}
 					let keepWaiting = UIAlertAction(title: "Keep Waiting", style: .cancel) { _ in
