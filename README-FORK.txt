@@ -79,8 +79,9 @@ Changelog
   with notifications, notification tap opens that specific new
   version, duplicate-safe variant matching.
 Next build: one-tap download sign install with automatic old
-  entry cleanup, batch Update All, skip version, changelog in
-  the update sheet, certificate expiry warnings.
+  entry cleanup, batch Update All, skip version, view changelog
+  before installing, cleaner install sheet, certificate expiry
+  warnings.
 
 Local build on a Mac:
 1. In Terminal inside the folder run:
