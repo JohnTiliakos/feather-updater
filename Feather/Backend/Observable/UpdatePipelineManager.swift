@@ -11,6 +11,7 @@
 import CoreData
 import Foundation
 import SwiftUI
+import NimbleExtensions
 
 @MainActor
 final class UpdatePipelineManager: ObservableObject {
