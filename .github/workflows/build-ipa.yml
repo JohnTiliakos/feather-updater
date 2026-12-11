@@ -1,0 +1,42 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: 'true'
+
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build unsigned IPA
+        run: make iphoneos
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Feather-UpdateNotify-IPA
+          path: packages/Feather.ipa
+
+      - name: Publish IPA as release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" packages/Feather.ipa \
+            --title "Feather with update notifications, build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Sign with your certificate in Feather and install over your existing Feather to keep your library."
