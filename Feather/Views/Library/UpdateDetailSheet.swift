@@ -87,9 +87,9 @@ struct UpdateDetailSheet: View {
 							Label("Download, Sign and Install", systemImage: "arrow.down.app")
 								.frame(maxWidth: .infinity)
 						}
+						.buttonStyle(.borderedProminent)
+						.controlSize(.large)
 					}
-					.buttonStyle(.borderedProminent)
-					.controlSize(.large)
 					Button {
 						UpdatePipelineManager.shared.downloadOnly(update)
 						_dismiss()
