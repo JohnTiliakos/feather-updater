@@ -120,7 +120,8 @@ final class UpdateManager: ObservableObject {
 			
 			let sourceAppIdentifier: String
 			let sourceAppVersion: String?
-			let storedSourceURL: URL
+			let storedSourceURL: URL?
+			var isFallbackMatch = false
 			let storedAppName: String?
 			let storedDownloadURL: URL?
 			let storedVersionDate: Date?
@@ -171,16 +172,30 @@ final class UpdateManager: ObservableObject {
 				storedAppName = localApp.name
 				storedDownloadURL = nil
 				storedVersionDate = nil
+			} else if let localIdentifier = localApp.identifier {
+				// Fork change: apps signed before source metadata
+				// existed (or from imported IPAs) have nothing stored
+				// to match against. Fall back to bundle identifier
+				// plus name across all sources, and only flag an
+				// update when the remote version is strictly newer.
+				sourceAppIdentifier = localIdentifier
+				sourceAppVersion = localApp.version
+				storedSourceURL = nil
+				storedAppName = localApp.name
+				storedDownloadURL = nil
+				storedVersionDate = nil
+				isFallbackMatch = true
 			} else {
 				continue
 			}
-			
+
 			for (source, repository) in repositories {
 				guard let sourceURL = source.sourceURL else {
 					continue
 				}
-				
-				guard _matchesStoredRepository(storedSourceURL: storedSourceURL, sourceURL: sourceURL) else {
+
+				if let storedSourceURL,
+				   !_matchesStoredRepository(storedSourceURL: storedSourceURL, sourceURL: sourceURL) {
 					continue
 				}
 				
@@ -205,6 +220,17 @@ final class UpdateManager: ObservableObject {
 					continue
 				}
 
+				// Fork change: when both versions parse as dotted
+				// numbers, require the remote one to be newer. This
+				// stops a different variant with an older version
+				// from being offered as an update, and it is the
+				// only guard on the no-metadata fallback path.
+				if let sourceAppVersion,
+				   let ordering = _compareVersions(remoteVersion, sourceAppVersion),
+				   ordering != .orderedDescending {
+					continue
+				}
+
 				// Fork change: a different variant can carry a
 				// different version string without being newer.
 				// When both dates are known, require the remote
@@ -215,6 +241,11 @@ final class UpdateManager: ObservableObject {
 					continue
 				}
 				
+				if isFallbackMatch, let storedAppName,
+				   remoteApp.currentName != storedAppName {
+					continue
+				}
+
 				guard let downloadURL = remoteApp.currentDownloadUrl else {
 					continue
 				}
@@ -245,6 +276,33 @@ final class UpdateManager: ObservableObject {
 		return foundUpdates
 	}
 	
+	/// Compares dotted numeric versions. Returns nil when either
+	/// side does not parse, so non-numeric version schemes are
+	/// never blocked by this check.
+	private func _compareVersions(_ lhs: String, _ rhs: String) -> ComparisonResult? {
+		func parts(_ version: String) -> [Int]? {
+			let pieces = version.split(separator: ".")
+			guard !pieces.isEmpty else { return nil }
+			var numbers: [Int] = []
+			for piece in pieces {
+				guard let number = Int(piece) else { return nil }
+				numbers.append(number)
+			}
+			return numbers
+		}
+		guard let lhsParts = parts(lhs), let rhsParts = parts(rhs) else {
+			return nil
+		}
+		for index in 0..<max(lhsParts.count, rhsParts.count) {
+			let lhsValue = index < lhsParts.count ? lhsParts[index] : 0
+			let rhsValue = index < rhsParts.count ? rhsParts[index] : 0
+			if lhsValue != rhsValue {
+				return lhsValue > rhsValue ? .orderedDescending : .orderedAscending
+			}
+		}
+		return .orderedSame
+	}
+
 	/// Picks the repository entry that matches the installed variant.
 	/// Candidates share the bundle identifier; scoring uses the stored
 	/// app name and the stored download URL, which together identify
