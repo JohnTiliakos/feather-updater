@@ -122,8 +122,14 @@ struct LibraryCellView: View {
 				selectedInstallAppPresenting = AnyApp(base: app)
 			}
 			if let update = _signedUpdateConfirmation {
+				Button("Download, Sign and Install", systemImage: "arrow.down.app") {
+					UpdatePipelineManager.shared.downloadSignInstall(update)
+				}
 				Button(.localized("Download Update"), systemImage: "arrow.down.circle") {
 					_startUpdateDownload(update)
+				}
+				Button("Skip This Version", systemImage: "bell.slash") {
+					UpdateManager.shared.skipUpdate(update)
 				}
 			}
 			Button(.localized("Cancel"), role: .cancel) {}
