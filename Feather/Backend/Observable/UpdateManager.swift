@@ -57,34 +57,41 @@ final class UpdateManager: ObservableObject {
 		updates = _findUpdates(repositories: repositories, localApps: localApps)
 	}
 	
+	// Fork change: fetch sources in parallel with a hard timeout.
+	// Sequential fetching meant one slow or dead source (or a very
+	// large repo) left the check spinning forever with no updates.
 	private func _fetchRepositories(from sources: [AltSource]) async -> [(AltSource, ASRepository)] {
-		var repositories: [(AltSource, ASRepository)] = []
-		
-		for source in sources {
-			guard let url = source.sourceURL else {
-				continue
-			}
-			
-			guard let repository = await _fetchRepository(from: url) else {
-				continue
-			}
-			
-			repositories.append((source, repository))
-		}
-		
-		return repositories
-	}
-	
-	private func _fetchRepository(from url: URL) async -> ASRepository? {
-		await withCheckedContinuation { continuation in
-			_dataService.fetch(from: url) { (result: RepositoryDataHandler) in
-				switch result {
-				case .success(let repository):
-					continuation.resume(returning: repository)
-				case .failure:
-					continuation.resume(returning: nil)
+		await withTaskGroup(of: (AltSource, ASRepository)?.self) { group in
+			for source in sources {
+				guard let url = source.sourceURL else { continue }
+				group.addTask {
+					guard let repository = await Self._fetchRepository(from: url) else {
+						return nil
+					}
+					return (source, repository)
 				}
 			}
+			var repositories: [(AltSource, ASRepository)] = []
+			for await result in group {
+				if let result {
+					repositories.append(result)
+				}
+			}
+			return repositories
+		}
+	}
+
+	private nonisolated static func _fetchRepository(from url: URL) async -> ASRepository? {
+		var request = URLRequest(url: url)
+		request.timeoutInterval = 30
+		do {
+			let (data, response) = try await URLSession.shared.data(for: request)
+			if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+				return nil
+			}
+			return try JSONDecoder().decode(ASRepository.self, from: data)
+		} catch {
+			return nil
 		}
 	}
 	
