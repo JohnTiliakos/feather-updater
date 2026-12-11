@@ -39,6 +39,19 @@ class ServerInstaller: Identifiable, ObservableObject {
 	}
 	
 	private func _setup() throws {
+		// Fork fix: Fully Local needs the downloaded SSL
+		// certificate pack. Without it the server speaks plain
+		// HTTP while the manifest URL says HTTPS, and the
+		// install stalls halfway with no explanation. Say so.
+		if getServerMethod() != 1,
+		   Self.getUrl("server", ext: "crt") == nil || Self.getUrl("commonName", ext: "txt") == nil {
+			DispatchQueue.main.async {
+				self.viewModel.status = .broken(NSError(
+					domain: "FeatherServerInstaller", code: 2,
+					userInfo: [NSLocalizedDescriptionKey: "SSL certificates missing. Go to Settings, Installation, Server, and tap Update SSL Certificates, then try again."]
+				))
+			}
+		}
 		self._server = try? setupApp(port: port)
 	}
 		
