@@ -347,18 +347,26 @@ final class UpdateManager: ObservableObject {
 					let remembered = rememberedVariantDeveloper(localUUID: localUUID)
 					let candidates = repository.apps
 						.filter {
+							// Fork fix: variants often carry a longer
+							// name than the installed app (for example
+							// a cracked build named after the tweak).
+							// Match names starting with the stored
+							// name, not only exact matches.
 							$0.id == sourceAppIdentifier
-								&& $0.currentName == storedAppName
+								&& ($0.currentName == storedAppName
+									|| $0.currentName.hasPrefix(storedAppName))
 								&& (remembered == nil || $0.developer == remembered)
 						}
 						.sorted {
 							($0.currentDate?.date ?? .distantPast) > ($1.currentDate?.date ?? .distantPast)
 						}
 					for candidate in candidates {
+						// Fork fix: list variants even when their
+						// version number is not newer. Cracked
+						// builds often lag the stock version, and
+						// the user still needs to pick theirs.
 						guard
 							let version = candidate.currentVersion,
-							let ordering = _compareVersions(version, sourceAppVersion),
-							ordering == .orderedDescending,
 							let candidateURL = candidate.currentDownloadUrl,
 							let candidateProvenance = SourceAppProvenance(
 								sourceURL: sourceURL,
