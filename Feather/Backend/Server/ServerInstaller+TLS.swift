@@ -24,11 +24,7 @@ extension ServerInstaller {
 	
 	func setupApp(port: Int) throws -> Application {
 		let app = Application(Self.env)
-		// Fork fix: one thread had to serve the manifest, both
-		// icons, and stream the whole IPA. Concurrent requests
-		// queued behind the payload stream and Fully Local
-		// installs stalled halfway.
-		app.threadPool = .init(numberOfThreads: 4)
+		app.threadPool = .init(numberOfThreads: 1)
 		
 		if getServerMethod() != 1 {
 			if let tls = try tls() {
