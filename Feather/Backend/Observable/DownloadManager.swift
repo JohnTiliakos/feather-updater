@@ -49,6 +49,10 @@ class DownloadManager: NSObject, ObservableObject {
 	static let shared = DownloadManager()
 	
 	@Published var downloads: [Download] = []
+
+	// Fork addition: completion callbacks keyed by download id,
+	// fired after the downloaded package is imported.
+	var importCompletions: [String: (Error?) -> Void] = [:]
 	
 	var manualDownloads: [Download] {
 		downloads.filter { isManualDownload($0.id) }
@@ -177,6 +181,11 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func handlePachageFile(url: URL, dl: Download) throws {
 		FR.handlePackageFile(url, download: dl) { err in
+			DispatchQueue.main.async {
+				if let completion = DownloadManager.shared.importCompletions.removeValue(forKey: dl.id) {
+					completion(err)
+				}
+			}
 			if err != nil {
 				let generator = UINotificationFeedbackGenerator()
 				generator.notificationOccurred(.error)

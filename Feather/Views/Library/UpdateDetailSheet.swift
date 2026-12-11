@@ -39,20 +39,39 @@ struct UpdateDetailSheet: View {
 							.font(.headline)
 							.foregroundStyle(.secondary)
 					}
+					if let changelog = update.changelog, !changelog.isEmpty {
+						ScrollView {
+							Text(changelog)
+								.font(.caption)
+								.foregroundStyle(.secondary)
+								.frame(maxWidth: .infinity, alignment: .leading)
+						}
+						.frame(maxHeight: 120)
+					}
 					Button {
-						_ = DownloadManager.shared.startDownload(
-							from: update.downloadURL,
-							id: "FeatherManualDownload_Update_\(update.localUUID)",
-							sourceProvenance: update.sourceProvenance
-						)
+						UpdatePipelineManager.shared.downloadSignInstall(update)
 						_dismiss()
 					} label: {
-						Label("Download Update", systemImage: "arrow.down.circle")
+						Label("Download, Sign and Install", systemImage: "arrow.down.app")
 							.frame(maxWidth: .infinity)
 					}
 					.buttonStyle(.borderedProminent)
 					.controlSize(.large)
-					Text("The download appears in your library. Sign and install it from there as usual.")
+					Button {
+						UpdatePipelineManager.shared.downloadOnly(update)
+						_dismiss()
+					} label: {
+						Label("Download Only", systemImage: "arrow.down.circle")
+							.frame(maxWidth: .infinity)
+					}
+					.buttonStyle(.bordered)
+					.controlSize(.large)
+					Button("Skip This Version") {
+						UpdateManager.shared.skipUpdate(update)
+						_dismiss()
+					}
+					.font(.subheadline)
+					Text("Download, sign and install replaces the old entry automatically. You only confirm the system install prompt.")
 						.font(.caption)
 						.foregroundStyle(.secondary)
 						.multilineTextAlignment(.center)

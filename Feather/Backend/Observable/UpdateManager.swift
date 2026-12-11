@@ -20,6 +20,7 @@ struct AppUpdate: Identifiable, Equatable {
 	let downloadURL: URL
 	let sourceURL: URL
 	let sourceProvenance: SourceAppProvenance
+	var changelog: String? = nil
 }
 
 @MainActor
@@ -39,6 +40,25 @@ final class UpdateManager: ObservableObject {
 	func update(for app: AppInfoPresentable) -> AppUpdate? {
 		guard let uuid = app.uuid else { return nil }
 		return updates[uuid]
+	}
+
+	// Fork additions: clear a handled update, and skip a version.
+	func clearUpdate(forLocalUUID uuid: String) {
+		updates[uuid] = nil
+	}
+
+	private let _skippedDefaultsKey = "feather.updateNotifications.skipped"
+
+	func skipUpdate(_ update: AppUpdate) {
+		var skipped = Set(UserDefaults.standard.stringArray(forKey: _skippedDefaultsKey) ?? [])
+		skipped.insert("\(update.localUUID)|\(update.remoteVersion)")
+		UserDefaults.standard.set(Array(skipped), forKey: _skippedDefaultsKey)
+		updates[update.localUUID] = nil
+	}
+
+	func isSkipped(localUUID: String, remoteVersion: String) -> Bool {
+		let skipped = Set(UserDefaults.standard.stringArray(forKey: _skippedDefaultsKey) ?? [])
+		return skipped.contains("\(localUUID)|\(remoteVersion)")
 	}
 	
 	func checkForUpdates(
@@ -258,6 +278,10 @@ final class UpdateManager: ObservableObject {
 					continue
 				}
 				
+				if isSkipped(localUUID: localUUID, remoteVersion: remoteVersion) {
+					continue
+				}
+
 				foundUpdates[localUUID] = AppUpdate(
 					id: localUUID,
 					localUUID: localUUID,
@@ -267,7 +291,8 @@ final class UpdateManager: ObservableObject {
 					bundleIdentifier: sourceAppIdentifier,
 					downloadURL: downloadURL,
 					sourceURL: sourceURL,
-					sourceProvenance: provenance
+					sourceProvenance: provenance,
+					changelog: remoteApp.versionDescription ?? remoteApp.localizedDescription
 				)
 				break
 			}
