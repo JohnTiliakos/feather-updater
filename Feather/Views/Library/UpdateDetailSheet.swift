@@ -48,12 +48,45 @@ struct UpdateDetailSheet: View {
 						}
 						.frame(maxHeight: 120)
 					}
-					Button {
-						UpdatePipelineManager.shared.downloadSignInstall(update)
-						_dismiss()
-					} label: {
-						Label("Download, Sign and Install", systemImage: "arrow.down.app")
-							.frame(maxWidth: .infinity)
+					if update.isAmbiguous {
+						ForEach(update.variants) { variant in
+							Button {
+								UpdateManager.shared.rememberVariant(
+									localUUID: update.localUUID,
+									developer: variant.developer
+								)
+								UpdatePipelineManager.shared.downloadSignInstall(update.update(for: variant))
+								_dismiss()
+							} label: {
+								HStack {
+									VStack(alignment: .leading) {
+										Text(variant.developer)
+										if let subtitle = variant.subtitle, !subtitle.isEmpty {
+											Text(subtitle)
+												.font(.caption)
+												.foregroundStyle(.secondary)
+										}
+									}
+									Spacer()
+									Text(variant.version)
+										.foregroundStyle(.secondary)
+								}
+								.frame(maxWidth: .infinity)
+							}
+							.buttonStyle(.bordered)
+							.controlSize(.large)
+						}
+						Text("Several builds exist. Pick yours once and Feather remembers it.")
+							.font(.caption)
+							.foregroundStyle(.secondary)
+					} else {
+						Button {
+							UpdatePipelineManager.shared.downloadSignInstall(update)
+							_dismiss()
+						} label: {
+							Label("Download, Sign and Install", systemImage: "arrow.down.app")
+								.frame(maxWidth: .infinity)
+						}
 					}
 					.buttonStyle(.borderedProminent)
 					.controlSize(.large)
@@ -115,6 +148,7 @@ struct UpdateDetailSheet: View {
 /// before deciding to install it.
 struct ChangelogSheet: View {
 	@Environment(\.dismiss) private var _dismiss
+	@State private var _isVariantPickerPresented = false
 	let update: AppUpdate
 
 	var body: some View {
@@ -143,15 +177,84 @@ struct ChangelogSheet: View {
 			}
 			.navigationTitle("What's New")
 			.navigationBarTitleDisplayMode(.inline)
+			.sheet(isPresented: $_isVariantPickerPresented) {
+				VariantPickerSheet(update: update)
+			}
 			.toolbar {
 				ToolbarItem(placement: .cancellationAction) {
 					Button("Close") { _dismiss() }
 				}
 				ToolbarItem(placement: .confirmationAction) {
-					Button("Install Update") {
-						UpdatePipelineManager.shared.downloadSignInstall(update)
-						_dismiss()
+					Button(update.isAmbiguous ? "Choose Variant" : "Install Update") {
+						if update.isAmbiguous {
+							_isVariantPickerPresented = true
+						} else {
+							UpdatePipelineManager.shared.downloadSignInstall(update)
+							_dismiss()
+						}
 					}
+				}
+			}
+		}
+	}
+}
+
+/// Fork addition: pick which variant of an app to update to when
+/// several same-name builds exist. The choice is remembered.
+struct VariantPickerSheet: View {
+	@Environment(\.dismiss) private var _dismiss
+	let update: AppUpdate
+
+	var body: some View {
+		NavigationView {
+			List {
+				Section {
+					Text("Several builds of \(update.appName) exist in your sources. Pick the one you actually use. Feather remembers your choice for future updates.")
+						.font(.subheadline)
+						.foregroundStyle(.secondary)
+				}
+				Section("Variants") {
+					ForEach(update.variants) { variant in
+						Button {
+							UpdateManager.shared.rememberVariant(
+								localUUID: update.localUUID,
+								developer: variant.developer
+							)
+							UpdatePipelineManager.shared.downloadSignInstall(update.update(for: variant))
+							_dismiss()
+						} label: {
+							VStack(alignment: .leading, spacing: 4) {
+								HStack {
+									Text(variant.developer)
+										.font(.headline)
+										.foregroundStyle(.primary)
+									Spacer()
+									Text(variant.version)
+										.font(.subheadline)
+										.foregroundStyle(.secondary)
+								}
+								if let subtitle = variant.subtitle, !subtitle.isEmpty {
+									Text(subtitle)
+										.font(.caption)
+										.foregroundStyle(.secondary)
+								}
+								if let changelog = variant.changelog, !changelog.isEmpty {
+									Text(changelog)
+										.font(.caption)
+										.foregroundStyle(.secondary)
+										.lineLimit(3)
+								}
+							}
+							.padding(.vertical, 4)
+						}
+					}
+				}
+			}
+			.navigationTitle("Choose Variant")
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) {
+					Button("Cancel") { _dismiss() }
 				}
 			}
 		}
