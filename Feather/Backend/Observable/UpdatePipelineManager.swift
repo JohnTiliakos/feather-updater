@@ -1,1 +1,207 @@
-Ly8KLy8gIFVwZGF0ZVBpcGVsaW5lTWFuYWdlci5zd2lmdAovLyAgRmVhdGhlcgovLwovLyAgRm9yayBhZGRpdGlvbjogb25lLXRhcCB1cGRhdGUgcGlwZWxpbmUuIERvd25sb2FkcyBhbiB1cGRhdGUsCi8vICBzaWducyBpdCB3aXRoIHRoZSBzZWxlY3RlZCBjZXJ0aWZpY2F0ZSBhbmQgZGVmYXVsdCBvcHRpb25zLAovLyAgZGVsZXRlcyB0aGUgb2xkIGxpYnJhcnkgZW50cmllcywgYW5kIHF1ZXVlcyB0aGUgaW5zdGFsbCBwcm9tcHQuCi8vICBTdXBwb3J0cyBzaW5nbGUgdXBkYXRlcyBhbmQgYmF0Y2ggdXBkYXRlLWFsbC4KLy8KCmltcG9ydCBDb3JlRGF0YQppbXBvcnQgRm91bmRhdGlvbgppbXBvcnQgU3dpZnRVSQppbXBvcnQgTmltYmxlRXh0ZW5zaW9ucwoKQE1haW5BY3RvcgpmaW5hbCBjbGFzcyBVcGRhdGVQaXBlbGluZU1hbmFnZXI6IE9ic2VydmFibGVPYmplY3QgewoJc3RhdGljIGxldCBzaGFyZWQgPSBVcGRhdGVQaXBlbGluZU1hbmFnZXIoKQoKCS8vLyBsb2NhbFVVSUQgLT4gc3RhZ2UgZGVzY3JpcHRpb24sIGZvciBwcm9ncmVzcyBkaXNwbGF5LgoJQFB1Ymxpc2hlZCBwcml2YXRlKHNldCkgdmFyIGFjdGl2ZVN0YWdlczogW1N0cmluZzogU3RyaW5nXSA9IFs6XQoJLy8vIE5leHQgYXBwIHdhaXRpbmcgZm9yIGl0cyBpbnN0YWxsIHByb21wdC4KCUBQdWJsaXNoZWQgdmFyIHBlbmRpbmdJbnN0YWxsOiBBbnlBcHA/Cglwcml2YXRlIHZhciBfaW5zdGFsbFF1ZXVlOiBbQW55QXBwXSA9IFtdCglwcml2YXRlIHZhciBfaXNQcm9jZXNzaW5nQmF0Y2ggPSBmYWxzZQoKCXByaXZhdGUgaW5pdCgpIHt9CgoJdmFyIGlzQnVzeTogQm9vbCB7ICFhY3RpdmVTdGFnZXMuaXNFbXB0eSB9CgoJLy8gTUFSSzogLSBQdWJsaWMgZW50cnkgcG9pbnRzCgoJZnVuYyBkb3dubG9hZE9ubHkoXyB1cGRhdGU6IEFwcFVwZGF0ZSkgewoJCV8gPSBEb3dubG9hZE1hbmFnZXIuc2hhcmVkLnN0YXJ0RG93bmxvYWQoCgkJCWZyb206IHVwZGF0ZS5kb3dubG9hZFVSTCwKCQkJaWQ6ICJGZWF0aGVyTWFudWFsRG93bmxvYWRfVXBkYXRlX1wodXBkYXRlLmxvY2FsVVVJRCkiLAoJCQlzb3VyY2VQcm92ZW5hbmNlOiB1cGRhdGUuc291cmNlUHJvdmVuYW5jZQoJCSkKCX0KCglmdW5jIGRvd25sb2FkU2lnbkluc3RhbGwoXyB1cGRhdGU6IEFwcFVwZGF0ZSkgewoJCVRhc2sgeyBhd2FpdCBfcHJvY2Vzcyh1cGRhdGUsIGluc3RhbGw6IHRydWUpIH0KCX0KCglmdW5jIGRvd25sb2FkQWxsKF8gdXBkYXRlczogW0FwcFVwZGF0ZV0pIHsKCQlmb3IgdXBkYXRlIGluIHVwZGF0ZXMgewoJCQlkb3dubG9hZE9ubHkodXBkYXRlKQoJCX0KCX0KCglmdW5jIHVwZGF0ZUFsbChfIHVwZGF0ZXM6IFtBcHBVcGRhdGVdKSB7CgkJZ3VhcmQgIV9pc1Byb2Nlc3NpbmdCYXRjaCBlbHNlIHsgcmV0dXJuIH0KCQlfaXNQcm9jZXNzaW5nQmF0Y2ggPSB0cnVlCgkJVGFzayB7CgkJCWZvciB1cGRhdGUgaW4gdXBkYXRlcyB7CgkJCQlhd2FpdCBfcHJvY2Vzcyh1cGRhdGUsIGluc3RhbGw6IHRydWUpCgkJCX0KCQkJX2lzUHJvY2Vzc2luZ0JhdGNoID0gZmFsc2UKCQl9Cgl9CgoJLy8vIENhbGxlZCBieSBMaWJyYXJ5VmlldyB3aGVuIGFuIGluc3RhbGwgc2hlZXQgaXMgZGlzbWlzc2VkLgoJZnVuYyBpbnN0YWxsU2hlZXREaXNtaXNzZWQoKSB7CgkJcGVuZGluZ0luc3RhbGwgPSBuaWwKCQlEaXNwYXRjaFF1ZXVlLm1haW4uYXN5bmNBZnRlcihkZWFkbGluZTogLm5vdygpICsgMC42KSB7IFt3ZWFrIHNlbGZdIGluCgkJCWd1YXJkIGxldCBzZWxmLCBzZWxmLnBlbmRpbmdJbnN0YWxsID09IG5pbCBlbHNlIHsgcmV0dXJuIH0KCQkJaWYgIXNlbGYuX2luc3RhbGxRdWV1ZS5pc0VtcHR5IHsKCQkJCXNlbGYucGVuZGluZ0luc3RhbGwgPSBzZWxmLl9pbnN0YWxsUXVldWUucmVtb3ZlRmlyc3QoKQoJCQl9CgkJfQoJfQoKCS8vIE1BUks6IC0gUGlwZWxpbmUKCglwcml2YXRlIGZ1bmMgX3Byb2Nlc3MoXyB1cGRhdGU6IEFwcFVwZGF0ZSwgaW5zdGFsbDogQm9vbCkgYXN5bmMgewoJCWd1YXJkIGFjdGl2ZVN0YWdlc1t1cGRhdGUubG9jYWxVVUlEXSA9PSBuaWwgZWxzZSB7IHJldHVybiB9CgkJYWN0aXZlU3RhZ2VzW3VwZGF0ZS5sb2NhbFVVSURdID0gIkRvd25sb2FkaW5nIgoJCWRlZmVyIHsgYWN0aXZlU3RhZ2VzW3VwZGF0ZS5sb2NhbFVVSURdID0gbmlsIH0KCgkJLy8gMS4gRG93bmxvYWQgYW5kIGltcG9ydC4KCQlsZXQgZG93bmxvYWRJRCA9ICJGZWF0aGVyTWFudWFsRG93bmxvYWRfVXBkYXRlX1wodXBkYXRlLmxvY2FsVVVJRCkiCgkJbGV0IGltcG9ydEVycm9yOiBFcnJvcj8gPSBhd2FpdCB3aXRoQ2hlY2tlZENvbnRpbnVhdGlvbiB7IGNvbnRpbnVhdGlvbiBpbgoJCQl2YXIgcmVzdW1lZCA9IGZhbHNlCgkJCWxldCBmaW5pc2g6IChFcnJvcj8pIC0+IFZvaWQgPSB7IGVycm9yIGluCgkJCQlndWFyZCAhcmVzdW1lZCBlbHNlIHsgcmV0dXJuIH0KCQkJCXJlc3VtZWQgPSB0cnVlCgkJCQljb250aW51YXRpb24ucmVzdW1lKHJldHVybmluZzogZXJyb3IpCgkJCX0KCQkJRG93bmxvYWRNYW5hZ2VyLnNoYXJlZC5pbXBvcnRDb21wbGV0aW9uc1tkb3dubG9hZElEXSA9IGZpbmlzaAoJCQlsZXQgZG93bmxvYWQgPSBEb3dubG9hZE1hbmFnZXIuc2hhcmVkLnN0YXJ0RG93bmxvYWQoCgkJCQlmcm9tOiB1cGRhdGUuZG93bmxvYWRVUkwsCgkJCQlpZDogZG93bmxvYWRJRCwKCQkJCXNvdXJjZVByb3ZlbmFuY2U6IHVwZGF0ZS5zb3VyY2VQcm92ZW5hbmNlCgkJCSkKCQkJLy8gRm9yayBmaXg6IHN0YXJ0RG93bmxvYWQgcmV0dXJucyBhbiBleGlzdGluZyBkb3dubG9hZAoJCQkvLyBmb3IgdGhlIHNhbWUgVVJMIHVuZGVyIGl0cyBvcmlnaW5hbCBpZC4gUmVrZXkgdGhlCgkJCS8vIGNvbXBsZXRpb24gb3IgaXQgbmV2ZXIgZmlyZXMuCgkJCWlmIGRvd25sb2FkLmlkICE9IGRvd25sb2FkSUQgewoJCQkJRG93bmxvYWRNYW5hZ2VyLnNoYXJlZC5pbXBvcnRDb21wbGV0aW9ucy5yZW1vdmVWYWx1ZShmb3JLZXk6IGRvd25sb2FkSUQpCgkJCQlEb3dubG9hZE1hbmFnZXIuc2hhcmVkLmltcG9ydENvbXBsZXRpb25zW2Rvd25sb2FkLmlkXSA9IGZpbmlzaAoJCQl9CgkJCS8vIEZvcmsgZml4OiBuZXZlciB3YWl0IGZvcmV2ZXIgb24gYSBzdHVjayBkb3dubG9hZC4KCQkJRGlzcGF0Y2hRdWV1ZS5tYWluLmFzeW5jQWZ0ZXIoZGVhZGxpbmU6IC5ub3coKSArIDkwMCkgewoJCQkJRG93bmxvYWRNYW5hZ2VyLnNoYXJlZC5pbXBvcnRDb21wbGV0aW9ucy5yZW1vdmVWYWx1ZShmb3JLZXk6IGRvd25sb2FkLmlkKQoJCQkJZmluaXNoKE5TRXJyb3IoZG9tYWluOiAiRmVhdGhlclVwZGF0ZVBpcGVsaW5lIiwgY29kZTogMSwgdXNlckluZm86IFsKCQkJCQlOU0xvY2FsaXplZERlc2NyaXB0aW9uS2V5OiAiRG93bmxvYWQgdGltZWQgb3V0IgoJCQkJXSkpCgkJCX0KCQl9CgkJZ3VhcmQgaW1wb3J0RXJyb3IgPT0gbmlsLAoJCSAgICAgIGxldCBpbXBvcnRlZCA9IF9uZXdlc3RJbXBvcnRlZChpZGVudGlmaWVyOiB1cGRhdGUuYnVuZGxlSWRlbnRpZmllcikKCQllbHNlIHsKCQkJX25vdGlmeUZhaWx1cmUodXBkYXRlLCBzdGFnZTogImRvd25sb2FkIikKCQkJcmV0dXJuCgkJfQoKCQkvLyAyLiBTaWduIHdpdGggdGhlIHNlbGVjdGVkIGNlcnRpZmljYXRlIGFuZCBkZWZhdWx0IG9wdGlvbnMuCgkJYWN0aXZlU3RhZ2VzW3VwZGF0ZS5sb2NhbFVVSURdID0gIlNpZ25pbmciCgkJdmFyIG9wdGlvbnMgPSBPcHRpb25zTWFuYWdlci5zaGFyZWQub3B0aW9ucwoJCW9wdGlvbnMucG9zdF9pbnN0YWxsQXBwQWZ0ZXJTaWduZWQgPSBmYWxzZQoJCW9wdGlvbnMucG9zdF9kZWxldGVBcHBBZnRlclNpZ25lZCA9IGZhbHNlCgkJbGV0IHNpZ25FcnJvcjogRXJyb3I/ID0gYXdhaXQgd2l0aENoZWNrZWRDb250aW51YXRpb24geyBjb250aW51YXRpb24gaW4KCQkJRlIuc2lnblBhY2thZ2VGaWxlKAoJCQkJaW1wb3J0ZWQsCgkJCQl1c2luZzogb3B0aW9ucywKCQkJCWljb246IG5pbCwKCQkJCWNlcnRpZmljYXRlOiBfc2VsZWN0ZWRDZXJ0aWZpY2F0ZSgpCgkJCSkgeyBlcnJvciBpbgoJCQkJY29udGludWF0aW9uLnJlc3VtZShyZXR1cm5pbmc6IGVycm9yKQoJCQl9CgkJfQoJCWd1YXJkIHNpZ25FcnJvciA9PSBuaWwsCgkJICAgICAgbGV0IHNpZ25lZCA9IF9uZXdlc3RTaWduZWQoaWRlbnRpZmllcjogdXBkYXRlLmJ1bmRsZUlkZW50aWZpZXIpCgkJZWxzZSB7CgkJCV9ub3RpZnlGYWlsdXJlKHVwZGF0ZSwgc3RhZ2U6ICJzaWduaW5nIikKCQkJcmV0dXJuCgkJfQoKCQkvLyAzLiBEZWxldGUgdGhlIG9sZCBlbnRyaWVzIHNvIHRoZSBsaWJyYXJ5IHN0YXlzIGNsZWFuOgoJCS8vIHRoZSBpbXBvcnRlZCBkb3dubG9hZCBhbmQgdGhlIHByZXZpb3VzIGFwcCBlbnRyeS4KCQlhY3RpdmVTdGFnZXNbdXBkYXRlLmxvY2FsVVVJRF0gPSAiQ2xlYW5pbmcgdXAiCgkJaWYgaW1wb3J0ZWQudXVpZCAhPSBzaWduZWQudXVpZCB7CgkJCVN0b3JhZ2Uuc2hhcmVkLmRlbGV0ZUFwcChmb3I6IGltcG9ydGVkKQoJCX0KCQlpZiBsZXQgb2xkID0gX2FwcCh3aXRoVVVJRDogdXBkYXRlLmxvY2FsVVVJRCksIG9sZC51dWlkICE9IHNpZ25lZC51dWlkIHsKCQkJU3RvcmFnZS5zaGFyZWQuZGVsZXRlQXBwKGZvcjogb2xkKQoJCX0KCQkvLyBUaGUgdXBkYXRlIGlzIGhhbmRsZWQ7IGNsZWFyIGl0IGZyb20gdGhlIHVwZGF0ZSBsaXN0LgoJCVVwZGF0ZU1hbmFnZXIuc2hhcmVkLmNsZWFyVXBkYXRlKGZvckxvY2FsVVVJRDogdXBkYXRlLmxvY2FsVVVJRCkKCgkJLy8gNC4gUXVldWUgdGhlIGluc3RhbGwgcHJvbXB0LgoJCWlmIGluc3RhbGwgewoJCQlfcXVldWVJbnN0YWxsKEFueUFwcChiYXNlOiBzaWduZWQpKQoJCX0KCX0KCglwcml2YXRlIGZ1bmMgX3F1ZXVlSW5zdGFsbChfIGFwcDogQW55QXBwKSB7CgkJaWYgcGVuZGluZ0luc3RhbGwgPT0gbmlsIHsKCQkJcGVuZGluZ0luc3RhbGwgPSBhcHAKCQl9IGVsc2UgewoJCQlfaW5zdGFsbFF1ZXVlLmFwcGVuZChhcHApCgkJfQoJfQoKCXByaXZhdGUgZnVuYyBfbm90aWZ5RmFpbHVyZShfIHVwZGF0ZTogQXBwVXBkYXRlLCBzdGFnZTogU3RyaW5nKSB7CgkJVUlBbGVydENvbnRyb2xsZXIuc2hvd0FsZXJ0V2l0aE9rKAoJCQl0aXRsZTogIlVwZGF0ZSBGYWlsZWQiLAoJCQltZXNzYWdlOiAiXCh1cGRhdGUuYXBwTmFtZSkgZmFpbGVkIGR1cmluZyBcKHN0YWdlKS4gVGhlIGRvd25sb2FkZWQgZW50cnksIGlmIGFueSwgaXMgc3RpbGwgaW4geW91ciBsaWJyYXJ5LiIKCQkpCgl9CgoJLy8gTUFSSzogLSBMb29rdXBzCgoJcHJpdmF0ZSBmdW5jIF9zZWxlY3RlZENlcnRpZmljYXRlKCkgLT4gQ2VydGlmaWNhdGVQYWlyPyB7CgkJbGV0IHJlcXVlc3QgPSBDZXJ0aWZpY2F0ZVBhaXIuZmV0Y2hSZXF1ZXN0KCkKCQlyZXF1ZXN0LnNvcnREZXNjcmlwdG9ycyA9IFtOU1NvcnREZXNjcmlwdG9yKGtleVBhdGg6IFxDZXJ0aWZpY2F0ZVBhaXIuZGF0ZSwgYXNjZW5kaW5nOiBmYWxzZSldCgkJbGV0IGNlcnRpZmljYXRlcyA9ICh0cnk/IFN0b3JhZ2Uuc2hhcmVkLmNvbnRleHQuZmV0Y2gocmVxdWVzdCkpID8/IFtdCgkJbGV0IGluZGV4ID0gVXNlckRlZmF1bHRzLnN0YW5kYXJkLmludGVnZXIoZm9yS2V5OiAiZmVhdGhlci5zZWxlY3RlZENlcnQiKQoJCWd1YXJkIGNlcnRpZmljYXRlcy5pbmRpY2VzLmNvbnRhaW5zKGluZGV4KSBlbHNlIHsKCQkJcmV0dXJuIGNlcnRpZmljYXRlcy5maXJzdAoJCX0KCQlyZXR1cm4gY2VydGlmaWNhdGVzW2luZGV4XQoJfQoKCXByaXZhdGUgZnVuYyBfbmV3ZXN0SW1wb3J0ZWQoaWRlbnRpZmllcjogU3RyaW5nKSAtPiBJbXBvcnRlZD8gewoJCWxldCByZXF1ZXN0ID0gSW1wb3J0ZWQuZmV0Y2hSZXF1ZXN0KCkKCQlyZXF1ZXN0LnNvcnREZXNjcmlwdG9ycyA9IFtOU1NvcnREZXNjcmlwdG9yKGtleVBhdGg6IFxJbXBvcnRlZC5kYXRlLCBhc2NlbmRpbmc6IGZhbHNlKV0KCQlsZXQgYXBwcyA9ICh0cnk/IFN0b3JhZ2Uuc2hhcmVkLmNvbnRleHQuZmV0Y2gocmVxdWVzdCkpID8/IFtdCgkJcmV0dXJuIGFwcHMuZmlyc3QgeyAkMC5pZGVudGlmaWVyID09IGlkZW50aWZpZXIgfQoJfQoKCXByaXZhdGUgZnVuYyBfbmV3ZXN0U2lnbmVkKGlkZW50aWZpZXI6IFN0cmluZykgLT4gU2lnbmVkPyB7CgkJbGV0IHJlcXVlc3QgPSBTaWduZWQuZmV0Y2hSZXF1ZXN0KCkKCQlyZXF1ZXN0LnNvcnREZXNjcmlwdG9ycyA9IFtOU1NvcnREZXNjcmlwdG9yKGtleVBhdGg6IFxTaWduZWQuZGF0ZSwgYXNjZW5kaW5nOiBmYWxzZSldCgkJbGV0IGFwcHMgPSAodHJ5PyBTdG9yYWdlLnNoYXJlZC5jb250ZXh0LmZldGNoKHJlcXVlc3QpKSA/PyBbXQoJCXJldHVybiBhcHBzLmZpcnN0IHsgJDAuaWRlbnRpZmllciA9PSBpZGVudGlmaWVyIH0KCX0KCglwcml2YXRlIGZ1bmMgX2FwcCh3aXRoVVVJRCB1dWlkOiBTdHJpbmcpIC0+IEFwcEluZm9QcmVzZW50YWJsZT8gewoJCWlmIGxldCBzaWduZWQgPSAodHJ5PyBTdG9yYWdlLnNoYXJlZC5jb250ZXh0LmZldGNoKFNpZ25lZC5mZXRjaFJlcXVlc3QoKSkpPwoJCQkuZmlyc3Qod2hlcmU6IHsgJDAudXVpZCA9PSB1dWlkIH0pIHsKCQkJcmV0dXJuIHNpZ25lZAoJCX0KCQlyZXR1cm4gKHRyeT8gU3RvcmFnZS5zaGFyZWQuY29udGV4dC5mZXRjaChJbXBvcnRlZC5mZXRjaFJlcXVlc3QoKSkpPwoJCQkuZmlyc3Qod2hlcmU6IHsgJDAudXVpZCA9PSB1dWlkIH0pCgl9Cn0K
+//
+//  UpdatePipelineManager.swift
+//  Feather
+//
+//  Fork addition: one-tap update pipeline. Downloads an update,
+//  signs it with the selected certificate and default options,
+//  deletes the old library entries, and queues the install prompt.
+//  Supports single updates and batch update-all.
+//
+
+import CoreData
+import Foundation
+import SwiftUI
+import NimbleExtensions
+
+@MainActor
+final class UpdatePipelineManager: ObservableObject {
+	static let shared = UpdatePipelineManager()
+
+	/// localUUID -> stage description, for progress display.
+	@Published private(set) var activeStages: [String: String] = [:]
+	/// Next app waiting for its install prompt.
+	@Published var pendingInstall: AnyApp?
+	private var _installQueue: [AnyApp] = []
+	private var _isProcessingBatch = false
+
+	private init() {}
+
+	var isBusy: Bool { !activeStages.isEmpty }
+
+	// MARK: - Public entry points
+
+	func downloadOnly(_ update: AppUpdate) {
+		_ = DownloadManager.shared.startDownload(
+			from: update.downloadURL,
+			id: "FeatherManualDownload_Update_\(update.localUUID)",
+			sourceProvenance: update.sourceProvenance
+		)
+	}
+
+	func downloadSignInstall(_ update: AppUpdate) {
+		Task { await _process(update, install: true) }
+	}
+
+	func downloadAll(_ updates: [AppUpdate]) {
+		for update in updates {
+			downloadOnly(update)
+		}
+	}
+
+	func updateAll(_ updates: [AppUpdate]) {
+		guard !_isProcessingBatch else { return }
+		_isProcessingBatch = true
+		Task {
+			for update in updates {
+				await _process(update, install: true)
+			}
+			_isProcessingBatch = false
+		}
+	}
+
+	/// Called by LibraryView when an install sheet is dismissed.
+	func installSheetDismissed() {
+		pendingInstall = nil
+		DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+			guard let self, self.pendingInstall == nil else { return }
+			if !self._installQueue.isEmpty {
+				self.pendingInstall = self._installQueue.removeFirst()
+			}
+		}
+	}
+
+	// MARK: - Pipeline
+
+	private func _process(_ update: AppUpdate, install: Bool) async {
+		guard activeStages[update.localUUID] == nil else { return }
+		activeStages[update.localUUID] = "Downloading"
+		defer { activeStages[update.localUUID] = nil }
+
+		// 1. Download and import.
+		let downloadID = "FeatherManualDownload_Update_\(update.localUUID)"
+		let importError: Error? = await withCheckedContinuation { continuation in
+			var resumed = false
+			let finish: (Error?) -> Void = { error in
+				guard !resumed else { return }
+				resumed = true
+				continuation.resume(returning: error)
+			}
+			DownloadManager.shared.importCompletions[downloadID] = finish
+			let download = DownloadManager.shared.startDownload(
+				from: update.downloadURL,
+				id: downloadID,
+				sourceProvenance: update.sourceProvenance
+			)
+			// Fork fix: startDownload returns an existing download
+			// for the same URL under its original id. Rekey the
+			// completion or it never fires.
+			if download.id != downloadID {
+				DownloadManager.shared.importCompletions.removeValue(forKey: downloadID)
+				DownloadManager.shared.importCompletions[download.id] = finish
+			}
+			// Fork fix: never wait forever on a stuck download.
+			DispatchQueue.main.asyncAfter(deadline: .now() + 900) {
+				DownloadManager.shared.importCompletions.removeValue(forKey: download.id)
+				finish(NSError(domain: "FeatherUpdatePipeline", code: 1, userInfo: [
+					NSLocalizedDescriptionKey: "Download timed out"
+				]))
+			}
+		}
+		guard importError == nil,
+		      let imported = _newestImported(identifier: update.bundleIdentifier)
+		else {
+			_notifyFailure(update, stage: "download")
+			return
+		}
+
+		// 2. Sign with the selected certificate and default options.
+		activeStages[update.localUUID] = "Signing"
+		var options = OptionsManager.shared.options
+		options.post_installAppAfterSigned = false
+		options.post_deleteAppAfterSigned = false
+		let signError: Error? = await withCheckedContinuation { continuation in
+			FR.signPackageFile(
+				imported,
+				using: options,
+				icon: nil,
+				certificate: _selectedCertificate()
+			) { error in
+				continuation.resume(returning: error)
+			}
+		}
+		guard signError == nil,
+		      let signed = _newestSigned(identifier: update.bundleIdentifier)
+		else {
+			_notifyFailure(update, stage: "signing")
+			return
+		}
+
+		// 3. Delete the old entries so the library stays clean:
+		// the imported download and the previous app entry.
+		activeStages[update.localUUID] = "Cleaning up"
+		if imported.uuid != signed.uuid {
+			Storage.shared.deleteApp(for: imported)
+		}
+		if let old = _app(withUUID: update.localUUID), old.uuid != signed.uuid {
+			Storage.shared.deleteApp(for: old)
+		}
+		// The update is handled; clear it from the update list.
+		UpdateManager.shared.clearUpdate(forLocalUUID: update.localUUID)
+
+		// 4. Queue the install prompt.
+		if install {
+			_queueInstall(AnyApp(base: signed))
+		}
+	}
+
+	private func _queueInstall(_ app: AnyApp) {
+		if pendingInstall == nil {
+			pendingInstall = app
+		} else {
+			_installQueue.append(app)
+		}
+	}
+
+	private func _notifyFailure(_ update: AppUpdate, stage: String) {
+		UIAlertController.showAlertWithOk(
+			title: "Update Failed",
+			message: "\(update.appName) failed during \(stage). The downloaded entry, if any, is still in your library."
+		)
+	}
+
+	// MARK: - Lookups
+
+	private func _selectedCertificate() -> CertificatePair? {
+		let request = CertificatePair.fetchRequest()
+		request.sortDescriptors = [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)]
+		let certificates = (try? Storage.shared.context.fetch(request)) ?? []
+		let index = UserDefaults.standard.integer(forKey: "feather.selectedCert")
+		guard certificates.indices.contains(index) else {
+			return certificates.first
+		}
+		return certificates[index]
+	}
+
+	private func _newestImported(identifier: String) -> Imported? {
+		let request = Imported.fetchRequest()
+		request.sortDescriptors = [NSSortDescriptor(keyPath: \Imported.date, ascending: false)]
+		let apps = (try? Storage.shared.context.fetch(request)) ?? []
+		return apps.first { $0.identifier == identifier }
+	}
+
+	private func _newestSigned(identifier: String) -> Signed? {
+		let request = Signed.fetchRequest()
+		request.sortDescriptors = [NSSortDescriptor(keyPath: \Signed.date, ascending: false)]
+		let apps = (try? Storage.shared.context.fetch(request)) ?? []
+		return apps.first { $0.identifier == identifier }
+	}
+
+	private func _app(withUUID uuid: String) -> AppInfoPresentable? {
+		if let signed = (try? Storage.shared.context.fetch(Signed.fetchRequest()))?
+			.first(where: { $0.uuid == uuid }) {
+			return signed
+		}
+		return (try? Storage.shared.context.fetch(Imported.fetchRequest()))?
+			.first(where: { $0.uuid == uuid })
+	}
+}
